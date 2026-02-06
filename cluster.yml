@@ -1,0 +1,83 @@
+# -----------------------------
+# 3fs configuration for p02-r02-cp17 and p02-r02-cp18
+# -----------------------------
+name: "open3fs"
+workDir: "/opt/3fs"
+# networkType configure the network type of the cluster, can be one of the following:
+# -    IB: use InfiniBand network protocol
+# -  RDMA: use RDMA network protocol
+# - ERDMA: use aliyun ERDMA as RDMA network protocol
+# -   RXE: use Linux rxe kernel module to mock RDMA network protocol
+# Note: Using RXE for Ethernet-based setup, change to RDMA/IB if you have RDMA NICs
+networkType: "RXE"
+logLevel: "INFO"
+
+nodes:
+  - name: p02-r02-cp17
+    host: "10.2.10.55"
+    username: "dgx"
+    # password: "your-password-here"  # Uncomment and set if using password auth
+  - name: p02-r02-cp18
+    host: "10.2.10.56"
+    username: "dgx"
+    # password: "your-password-here"  # Uncomment and set if using password auth
+
+services:
+  client:
+    nodes:
+      - p02-r02-cp17
+      - p02-r02-cp18
+    hostMountpoint: /mnt/3fs
+  storage:
+    nodes:
+      - p02-r02-cp17
+      - p02-r02-cp18
+    # diskType configure the disk type of the storage node to use, can be one of the following:
+    # - nvme: NVMe SSD
+    # - dir: use a directory on the filesystem
+    diskType: "dir"
+    replicationFactor: 2
+  mgmtd:
+    nodes:
+      - p02-r02-cp17
+  meta:
+    nodes:
+      - p02-r02-cp17
+  monitor:
+    nodes:
+      - p02-r02-cp17
+  fdb:
+    nodes:
+      - p02-r02-cp17
+  postgresql:
+    nodes:
+      - p02-r02-cp17
+  clickhouse:
+    nodes:
+      - p02-r02-cp17
+    db: "3fs"
+    user: "default"
+    password: "Pass@w0rd"
+    tcpPort: 8999
+  grafana:
+    nodes:
+      - p02-r02-cp17
+    port: 3000
+
+images:
+  registry: ""
+  3fs:
+    repo: "open3fs/3fs"
+    tag: "20250617-arm64-openeuler2203"
+  postgresql:
+    repo: "bitnami/postgresql"
+    tag: "latest"
+  fdb:
+    repo: "foundationdb/foundationdb"
+    tag: "7.3.63"
+  clickhouse:
+    repo: "clickhouse/clickhouse-server"
+    tag: "latest"
+  grafana:
+    repo: "grafana/grafana"
+    tag: "latest"
